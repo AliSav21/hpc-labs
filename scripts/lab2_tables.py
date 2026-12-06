@@ -204,8 +204,23 @@ def main():
         parts += [f"## Крок 6. Межа генератора G", "",
                   f"Прогін проти `/noop` балансувальника через той самий порт: "
                   f"**G = {num(g)} rps** (сходинка {noop['X_step']}, "
-                  f"задано {noop['X_target_rps']:.0f} rps, розкид {num(noop['X_sd'])} rps).", "",
-                  table_steps(noop, "Сходинки прогону проти /noop")]
+                  f"задано {noop['X_target_rps']:.0f} rps, розкид {num(noop['X_sd'])} rps)."]
+        dead = [s for s in noop["steps"] if s["sent_rps"] == 0]
+        if dead:
+            prev = [s for s in noop["steps"] if s["step"] == dead[0]["step"] - 1]
+            tail = ""
+            if prev and prev[0]["sent_rps"] < 0.9 * prev[0]["target_rps"]:
+                tail = (f" Падати воно почало вже на сходинці {prev[0]['step']}: "
+                        f"{num(prev[0]['sent_rps'])} надісланих при заданих "
+                        f"{prev[0]['target_rps']:.0f} rps.")
+            parts += ["",
+                      f"**Це нижня оцінка.** На сходинці {dead[0]['step']} "
+                      f"(задано {dead[0]['target_rps']:.0f} rps) надсилання припинилось зовсім "
+                      f"(`sent_rps` = 0), тобто прогін обірвала зупинка генератора, а не "
+                      f"насичення: критерій `two_low_steps` спрацював на сходинках, де "
+                      f"генератора вже не було.{tail} Розбір по секундах — у розділі «Межа "
+                      f"генератора G» звіту."]
+        parts += ["", table_steps(noop, "Сходинки прогону проти /noop")]
     if runs:
         parts += ["## Крок 7. Пропускна здатність на 1, 2, 3 і 4 екземплярах", "",
                   table_step7(runs, g)]
