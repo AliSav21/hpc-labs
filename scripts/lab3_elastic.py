@@ -177,9 +177,18 @@ def main():
       f"прогонів: {level_held:.0f} rps), "
       f"{int(fixed['segments'][2]['duration_s'])} с на "
       f"{fixed['segments'][2]['target_rps']:.0f} rps. T = {total} с.\n")
+    repeat = K8S / "v5" / "profile_fixed.json"
+    repeat_note = "Прогонів із цими рівнями немає."
+    if repeat.exists():
+        rp = json.load(io.open(repeat, encoding="utf-8"))
+        if abs(rp["segments"][1]["target_rps"] - level_def) < 1:
+            repeat_note = ("Повтор кроків 10 і 11 з цими рівнями знятий окремо "
+                           "(`results/lab3/v5/`); метрики цього розділу за ним не "
+                           "рахувались, бо серія кроку 7 у тому самому стані машини "
+                           "не перезнімалась.")
     w(f"За X(N) за визначенням рівні профілю були б: база 0,3·X(1) = "
       f"{0.3 * x_by_n[1]:.0f} rps, стрибок min(1,5·X(1), 0,9·X(4)) = {level_def:.0f} rps. "
-      f"Прогонів із цими рівнями немає.\n")
+      f"{repeat_note}\n")
     w(f"Потрібна кількість реплік d(t) за X(N) серії кроку 7 за визначенням: "
       + ", ".join(f"X({n}) = {x_by_n[n]:.0f}" for n in sorted(x_by_n))
       + f". На базовому рівні d = {demand(base_z, x_by_n)}, "
